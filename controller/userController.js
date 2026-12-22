@@ -1,6 +1,8 @@
 const { registerUserSchema, loginUserSchema } = require("../validations/userValidation")
 const userModel = require("../models/user")
 const bcrypt = require("bcrypt")
+const jwt = require("jsonwebtoken")
+const { z } = require("zod")
 
 const registerUser = async (req, res) => {
 
@@ -33,10 +35,10 @@ const registerUser = async (req, res) => {
       room: user.room,
       role: user.role,
       createdAt: user.createdAt,
-      updatedAT: user.updatedAT,
+      updatedAT: user.updatedAt,
     };
 
-    return res.status(200), json({
+    return res.status(200).json({
       message: "User created",
       user: apiResponseUser
     })
@@ -49,7 +51,7 @@ const registerUser = async (req, res) => {
 }
 
 const loginUser = async (req, res) => {
-  const parsed = await loginUserSchema.safeParse(req.body);
+  const parsed = loginUserSchema.safeParse(req.body);
   if (!parsed.success) {
     const { fieldErrors } = z.flattenError(parsed.error)
     return res.status(400).json({
@@ -68,12 +70,14 @@ const loginUser = async (req, res) => {
     }
     const passwordMatch = await bcrypt.compare(password, user.password)
     if (!passwordMatch) {
-      return res.status(404).json({
+      return res.status(401).json({
         message: "Invalid email or password"
       })
     }
+    const token = jwt.sign({ sub: user._id.toString(), role: user.role }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN })
     return res.status(200).json({
       message: "Login Succesful",
+      token: token,
       user: {
         name: user.name,
         email: user.email,
