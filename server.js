@@ -1,0 +1,40 @@
+const express = require("express");
+const dotenv = require("dotenv");
+const cors = require("cors")
+const morgan = require("morgan");
+
+dotenv.config();
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+app.use(morgan('dev'));
+
+const PORT = process.env.PORT || 3030;
+
+app.get('/', (req, res) => {
+  res.status(200).send('<h1>Welcome to the server.</h1>')
+});
+app.use('/api', require("./routes/startRoute"));
+
+
+app.use((req, res, next) => {
+  const err = new Error(`Requested Url not found: ${req.originalUrl}`)
+  err.status = 404;
+  next(err)
+});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+
+  const status = err.status || 500;
+
+  res.status(status).json({
+    success: false,
+    message: status < 500 ? err.message : "Server error",
+  });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server is running in PORT: ${PORT}`);
+})
