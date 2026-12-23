@@ -1,13 +1,13 @@
 const express = require("express")
 const { registerUser, loginUser } = require("../controller/userController")
-const { residentCo } = require("../controller/residentController")
-const { authMiddleware, authorizeRoles } = require("../middleware/userMiddleware")
+const { registerUserSchema, loginUserSchema } = require("../validations/userValidation")
+const { validate } = require("../middleware/validate")
+
 
 const router = express.Router();
 
-router.post('/register', registerUser)
-router.post('/login', loginUser)
-router.get('/resident', authMiddleware, authorizeRoles("resident"), residentCo)
+router.post('/register', validate(registerUserSchema), registerUser)
+router.post('/login', validate(loginUserSchema), loginUser)
 
 module.exports = router;
 

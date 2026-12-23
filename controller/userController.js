@@ -5,17 +5,13 @@ const jwt = require("jsonwebtoken")
 const { z } = require("zod")
 
 const registerUser = async (req, res) => {
-
-  const parsed = registerUserSchema.safeParse(req.body);
-  if (!parsed.success) {
-    const { fieldErrors } = z.flattenError(parsed.error)
-    return res.status(400).json({
-      message: "Validation failed",
-      errors: fieldErrors,
-    });
-  }
   try {
-    const { name, email, password, room, role } = parsed.data;
+    const { name, email, password, confirmpassword, room } = req.body;
+    if (password !== confirmpassword) {
+      return res.status(400).json({
+        message: "Password do not match"
+      })
+    }
     const existingUser = await userModel.findOne({ email })
     if (existingUser) {
       return res.status(409).json({
@@ -26,7 +22,7 @@ const registerUser = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const hashed_password = await bcrypt.hash(password, salt);
 
-    const user = await userModel.create({ name, email, password: hashed_password, room: room ?? null, role });
+    const user = await userModel.create({ name, email, password: hashed_password, room: room ?? null, role: "resident" });
 
     const apiResponseUser = {
       id: user._id,
@@ -51,17 +47,8 @@ const registerUser = async (req, res) => {
 }
 
 const loginUser = async (req, res) => {
-  const parsed = loginUserSchema.safeParse(req.body);
-  if (!parsed.success) {
-    const { fieldErrors } = z.flattenError(parsed.error)
-    return res.status(400).json({
-      message: "Validation failed",
-      errors: fieldErrors,
-    })
-  }
-
   try {
-    const { email, password } = parsed.data;
+    const { email, password } = req.body;
     const user = await userModel.findOne({ email });
     if (!user) {
       return res.status(401).json({

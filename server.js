@@ -19,6 +19,7 @@ app.get('/', (req, res) => {
 });
 app.use('/api', require("./routes/startRoute"));
 app.use('/api', require("./routes/userRoute"));
+app.use('/v1', require("./routes/featureRoute"));
 
 
 app.use((req, res, next) => {
