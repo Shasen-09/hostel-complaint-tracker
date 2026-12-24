@@ -9,11 +9,12 @@ const adminPanel = async (req, res) => {
       })
     }
     const complaintResponse = complaints.map((complaint) => ({
+      id: complaint._id,
       room: complaint.room,
       category: complaint.category,
       title: complaint.title,
       description: complaint.description,
-      complaintIssuedBy: complaint.createdBy?.name
+      complaintIssuedBy: complaint.createdBy?.name,
     }))
     return res.status(200).json(complaintResponse)
   } catch (error) {
@@ -49,10 +50,13 @@ const updateStatusAdmin = async (req, res) => {
     if (getComplaint.status === "resolved") getComplaint.resolvedAt = new Date();
     await getComplaint.save()
     res.json({
+      id: getComplaint._id,
       room: getComplaint.room,
       category: getComplaint.category,
       title: getComplaint.title,
-      description: getComplaint.description
+      description: getComplaint.description,
+      status: getComplaint.status,
+      resolvedAt: getComplaint.resolvedAt,
     })
   } catch (error) {
     console.error("Error:", error.message);
@@ -62,4 +66,28 @@ const updateStatusAdmin = async (req, res) => {
   }
 }
 
-module.exports = { adminPanel, updateStatusAdmin }
+const getComplaintbyId = async (req, res) => {
+  const complaint = await complaintModel.findById(req.params.id);
+  if (!complaint) {
+    return res.status(403).json({
+      message: "No complaint through this id"
+    });
+  }
+  const complaintResponse = {
+    id: complaint._id,
+    room: complaint.room,
+    category: complaint.category,
+    title: complaint.title,
+    description: complaint.description,
+    status: complaint.status,
+    resolvedAt: complaint.resolvedAt,
+
+  }
+  res.status(200).json({
+    message: "Found complaint",
+    complaint: complaintResponse
+  })
+
+}
+
+module.exports = { adminPanel, updateStatusAdmin, getComplaintbyId }

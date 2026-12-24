@@ -14,12 +14,12 @@ app.use(morgan('dev'));
 
 const PORT = process.env.PORT || 3030;
 
-app.get('/', (req, res) => {
+app.get('/api/star', (req, res) => {
   res.status(200).send('<h1>Welcome to the server.</h1>')
 });
 app.use('/api', require("./routes/startRoute"));
-app.use('/api', require("./routes/userRoute"));
-app.use('/v1', require("./routes/featureRoute"));
+app.use('/api/user', require("./routes/userRoute"));
+app.use('/api/v1', require("./routes/featureRoute"));
 
 
 app.use((req, res, next) => {

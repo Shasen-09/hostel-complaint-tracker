@@ -68,7 +68,8 @@ const loginUser = async (req, res) => {
       user: {
         name: user.name,
         email: user.email,
-        room: user.room
+        room: user.room,
+        role: user.role
       }
     })
 
