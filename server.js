@@ -4,7 +4,7 @@ const cors = require("cors")
 const morgan = require("morgan");
 const connectDB = require("./config/db")
 
-dotenv.config();
+dotenv.config({ quiet: process.env.NODE_ENV === "test" || Boolean(process.env.JEST_WORKER_ID) });
 const app = express();
 
 
@@ -46,4 +46,8 @@ const startServer = async () => {
   })
 }
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;
