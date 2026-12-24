@@ -7,6 +7,7 @@ process.env.JWT_SECRET = "test-secret";
 process.env.JWT_EXPIRES_IN = "1h";
 
 const app = require("../server");
+const Complaint = require("../models/complaints");
 
 let database;
 let token;
@@ -74,6 +75,12 @@ test("cannot see complaints without logging in", async () => {
 })
 
 test("resident cannot open the admin list", async () => {
-  const res = await request(app).get("/api/v1/admin/getComplaint").set("Authorization", "Bearer " + token)
+  const res = await request(app).get("/api/v1/admin/getComplaint").set("Authorization", "Bearer " + token);
   expect(res.status).toBe(403);
+})
+
+test("unresolved complaint older than 3 days is overdue", () => {
+  const fourDaysAgo = new Date(Date.now() - 4 * 24 * 60 * 60 * 1000);
+  const oldComplaint = new Complaint({ status: "open", createdAt: fourDaysAgo });
+  expect(oldComplaint.isOverdue).toBe(true);
 })
