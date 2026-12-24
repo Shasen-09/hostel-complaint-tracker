@@ -41,7 +41,7 @@ const registerUser = async (req, res) => {
   } catch (error) {
     console.error("Error:", error.message)
     res.status(500).json({
-      message: "Failed to create user"
+      message: "Server error"
     })
   }
 }
@@ -52,7 +52,7 @@ const loginUser = async (req, res) => {
     const user = await userModel.findOne({ email });
     if (!user) {
       return res.status(401).json({
-        message: "User not found"
+        message: "Invalid email or password"
       })
     }
     const passwordMatch = await bcrypt.compare(password, user.password)
@@ -77,7 +77,7 @@ const loginUser = async (req, res) => {
   } catch (error) {
     console.log("Login error:", error.message);
     res.status(500).json({
-      message: "Login failed"
+      message: "Server error"
     })
   }
 }

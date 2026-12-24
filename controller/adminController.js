@@ -4,7 +4,7 @@ const adminPanel = async (req, res) => {
   try {
     const complaints = await complaintModel.find({}).populate("createdBy", "name room").sort({ createdAt: -1 })
     if (!complaints) {
-      return res.status(400).json({
+      return res.status(200).json({
         message: "No complaints"
       })
     }
@@ -14,13 +14,14 @@ const adminPanel = async (req, res) => {
       category: complaint.category,
       title: complaint.title,
       description: complaint.description,
+      status: complaint.status,
       complaintIssuedBy: complaint.createdBy?.name,
     }))
     return res.status(200).json(complaintResponse)
   } catch (error) {
     console.error("Error:", error.message);
     res.status(500).json({
-      message: "Failed to load complaints"
+      message: "Server error"
     })
   }
 }
@@ -30,20 +31,20 @@ const updateStatusAdmin = async (req, res) => {
     const { status } = req.body;
     const getComplaint = await complaintModel.findById(req.params.id);
     if (!getComplaint) {
-      return res.status(400).json({
-        message: "Complaint not found with this Id"
+      return res.status(404).json({
+        message: "Complaint not found"
       })
     }
 
     if (!status) {
       return res.status(400).json({
-        message: "Status cannot be empty"
+        message: "Invalid request"
       })
     }
     const nextStatus = { open: "in_progress", in_progress: "resolved" };
     if (nextStatus[getComplaint.status] !== status) {
       return res.status(400).json({
-        message: "Status is blocked"
+        message: "Invalid request"
       })
     }
     getComplaint.status = status;
@@ -61,7 +62,7 @@ const updateStatusAdmin = async (req, res) => {
   } catch (error) {
     console.error("Error:", error.message);
     res.status(500).json({
-      message: "Update Status failed"
+      message: "Server error"
     })
   }
 }
@@ -69,8 +70,8 @@ const updateStatusAdmin = async (req, res) => {
 const getComplaintbyId = async (req, res) => {
   const complaint = await complaintModel.findById(req.params.id);
   if (!complaint) {
-    return res.status(403).json({
-      message: "No complaint through this id"
+    return res.status(404).json({
+      message: "Complaint not found"
     });
   }
   const complaintResponse = {

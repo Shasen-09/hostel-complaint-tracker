@@ -5,12 +5,11 @@ import authServices from "../api/authServices";
 const NEXT_STATUS = {
   open: "in_progress",
   in_progress: "resolved"
-}
+};
 
 function AdminUpdateStatus() {
   const { id } = useParams();
   const navigate = useNavigate();
-
 
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -65,17 +64,31 @@ function AdminUpdateStatus() {
   function handleSubmit() {
     navigate('/admin')
   }
+
   if (loading) return <p>Loading complaint...</p>
 
   return (
-    <>
-      <div>Update complaint: {id}</div>
-      <p>Current status: {status} </p>
+    <div className="min-h-screen bg-gray-50 py-8 px-4 max-w-md mx-auto">
+      <div className="bg-white rounded-xl shadow-md p-8">
+        <h2 className="text-xl font-bold text-gray-800 mb-4">Update Complaint Status</h2>
+        <div className="mb-4">
+          <p className="text-gray-600 mb-2">Complaint ID: {id}</p>
+          <p className="text-gray-500">Current status: <strong className="font-medium">{status}</strong></p>
+        </div>
 
-      {error && <p>{error}</p>}
-      {nextStatus ?
-        <button type="button" onClick={handleUpdate} disabled={submitting}> {submitting ? "Updating..." : `Mark as${nextStatus.replace("_", "")}`}</button> : <p>No further Transition available<button onClick={handleSubmit}>Go to admin page</button></p>}
-    </>
+        {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
+        {nextStatus ? (
+          <button type="button" onClick={handleUpdate} disabled={submitting} className="w-full py-3 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-50">
+            {submitting ? "Updating..." : `Mark as${nextStatus.replace("_", "")}`}
+          </button>
+        ) : (
+          <p>No further Transition available</p>
+        )}
+        <button onClick={handleSubmit} className="mt-4 w-full py-3 rounded-md bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors">
+          Go to admin page
+        </button>
+      </div>
+    </div>
   )
 }
 

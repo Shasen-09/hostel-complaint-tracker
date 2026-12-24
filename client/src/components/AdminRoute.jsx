@@ -7,7 +7,9 @@ function AdminRoute() {
   if (!validToken) return <Navigate to="/login" replace />
   if (!user) return <Navigate to="/login" replace />
   if (user.role !== "admin") {
-    <Navigate to="/login" replace />
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    return <Navigate to="/login" replace />
   }
   return <Outlet />
 }

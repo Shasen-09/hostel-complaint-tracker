@@ -17,7 +17,6 @@ const PORT = process.env.PORT || 3030;
 app.get('/api/star', (req, res) => {
   res.status(200).send('<h1>Welcome to the server.</h1>')
 });
-app.use('/api', require("./routes/startRoute"));
 app.use('/api/user', require("./routes/userRoute"));
 app.use('/api/v1', require("./routes/featureRoute"));
 
@@ -36,6 +35,7 @@ app.use((err, req, res, next) => {
   res.status(status).json({
     success: false,
     message: status < 500 ? err.message : "Server error",
+    errors: null
   });
 });
 

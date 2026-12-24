@@ -37,8 +37,8 @@ const getResidentComplaint = async (req, res) => {
     const userId = req.user._id;
     const myComplaints = await complaintModel.find({ createdBy: userId }).populate("createdBy", "name").sort({ createdAt: -1 });
     if (!myComplaints) {
-      return res.status(400).json({
-        message: "There is no complaint"
+      return res.status(200).json({
+        message: "All complaints"
       })
     }
     const myComplaintsResponse = myComplaints.map((complaint) => ({
@@ -47,6 +47,7 @@ const getResidentComplaint = async (req, res) => {
       category: complaint.category,
       title: complaint.title,
       description: complaint.description,
+      status: complaint.status,
       complaintIssuedBy: complaint.createdBy?.name,
     }));
     res.status(200).json({
@@ -55,7 +56,7 @@ const getResidentComplaint = async (req, res) => {
     })
   } catch (error) {
     res.status(500).json({
-      message: "Get complaint fail"
+      message: "Server error"
     })
   }
 
