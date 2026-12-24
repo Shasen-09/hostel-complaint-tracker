@@ -79,7 +79,7 @@ function AdminUpdateStatus() {
         {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
         {nextStatus ? (
           <button type="button" onClick={handleUpdate} disabled={submitting} className="w-full py-3 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-50">
-            {submitting ? "Updating..." : `Mark as ${nextStatus.replace("_", "")}`}
+            {submitting ? "Updating..." : `Mark as ${nextStatus.replace("_", " ")}`}
           </button>
         ) : (
           <p>No further Transition available</p>
