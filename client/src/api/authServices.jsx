@@ -9,6 +9,15 @@ const loginAuth = async (data) => {
   return response;
 }
 
+const registerAuth = async (data) => {
+  const response = await axios.post('/api/user/register', data, {
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  });
+  return response;
+}
+
 const residentAuth = async (data) => {
   const token = localStorage.getItem("token");
   const response = await axios.post('/api/v1/resident', data, {
@@ -29,8 +38,6 @@ const residentComplaint = async () => {
     }
   })
   return response;
-
-
 }
 
 const adminGetComplaint = async () => {
@@ -67,6 +74,6 @@ const admingetComplaintbyId = async (id) => {
 }
 
 
-const authServices = { loginAuth, residentAuth, adminGetComplaint, adminUpdateStatus, admingetComplaintbyId, residentComplaint };
+const authServices = { loginAuth, residentAuth, adminGetComplaint, adminUpdateStatus, admingetComplaintbyId, residentComplaint, registerAuth };
 
 export default authServices;
